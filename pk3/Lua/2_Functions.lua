@@ -1,0 +1,226 @@
+local M = M06_AltMusic
+
+--https://gist.github.com/akornatskyy/63100a3e6a971fd13456b6db104fb65b
+local function split_with_comma(str)
+  local fields = {}
+  for field in str:gmatch('([^,]+)') do
+    fields[#fields+1] = field
+  end
+  return fields
+end
+
+local randomPick = function(table)
+    return table[P_RandomRange(1, #table)]
+end
+
+local getMapMusic = function(mapnum)
+    return split_with_comma((mapheaderinfo[mapnum].musname):lower() + "," + (mapheaderinfo[mapnum].altmusic):lower())
+end
+
+local function get(mapnum, key)
+    local value = M06_AltMusic.header[mapnum] and M06_AltMusic.header[mapnum][key] --might be nil which is fine
+
+    if type(value) == "function" then
+        return value(mapnum)
+    end
+
+    return value
+end
+
+M.Set_AltMusic = function(mapnum)
+    M06_AltMusic.initialzed = true
+    M06_AltMusic.mapnum = mapnum
+
+    local header = mapheaderinfo[mapnum]
+    local custom_header = M06_AltMusic.header[mapnum]
+    local defaultsong = header.musname:lower()
+
+    local lua_altmusic = get(mapnum, "altmusic")
+
+    if lua_altmusic then --Custom Lua Header?
+        if lua_altmusic == defaultsong then
+            M06_AltMusic.mapmus = "default"
+        else
+            M06_AltMusic.mapmus = lua_altmusic
+        end
+
+    elseif header.altmusic then --Map Header Variable?
+        local songlist = getMapMusic(mapnum)
+
+
+        if M06_AltMusic.mapmus == defaultsong then
+            M06_AltMusic.mapmus = "default"
+        else
+            M06_AltMusic.mapmus = randomPick(songlist)
+        end
+
+    else --Neither?
+        M06_AltMusic.mapmus = "default"
+    end
+
+    --For everything else
+    for playlist, info in pairs(M06_AltMusic.playlist) do
+
+        local lua_altmusic = get(mapnum, playlist)
+        local header_altmusic = (header and (header["altmusic_"..playlist]) and (header["altmusic_"..playlist]):lower())
+        local playlist_altmusic = (info and info.songs and randomPick(info.songs))
+
+        M06_AltMusic[playlist] = lua_altmusic or header_altmusic or playlist_altmusic or "default"
+    end
+end
+
+local hasPermission = function(player)
+    if player == -1 then
+        return true
+    else
+        return IsPlayerAdmin(player) or (server and (player == server)) or not(netgame)
+    end
+end
+
+local printf = function(player, ...)
+    if player == -1 then
+        print(...)
+    else
+        CONS_Printf(player, ...)
+    end
+end
+
+local playlist_commands = {
+    ["add"] = function(player, playlist, ...)
+
+        if not(playlist) then
+            printf(player, "'add': Adds songs to a specified playlist.")
+            return true
+        end
+
+        if not(hasPermission(player)) then
+            printf(player, "You don't have permission to add songs to playlists.")
+            return true
+        end
+
+        if M06_AltMusic.playlist[playlist].disk then
+            printf(player, "This playlist is loaded from a file on the server and can't be modified!")
+            return true
+        end
+
+        if M06_AltMusic.playlist[playlist].songs then
+            local args = {...}
+            for i = 1, #args do
+                local song = tostring(args[i]):lower()
+
+                table.insert(M06_AltMusic.playlist[playlist].songs, song)
+                printf(player, "Added song '"..song.."' to playlist '"..playlist.."'")
+            end
+        else
+            printf(player, "Not a valid playlist!")
+            return true
+        end
+    end,
+
+    ["remove"] = function(player, playlist, ...)
+
+        if not(playlist) then
+            printf(player, "'remove': Removes songs from a specified playlist.")
+            return true
+        end
+
+        if not(hasPermission(player)) then
+            printf(player, "You don't have permission to remove songs from playlists.")
+            return true
+        end
+
+        if M06_AltMusic.playlist[playlist].disk then
+            printf(player, "This playlist is loaded from a file on the server and can't be modified!")
+            return true
+        end
+
+        if M06_AltMusic.playlist[playlist].songs and #M06_AltMusic.playlist[playlist].songs >= 1 then
+            local songs = {...}
+            for i = 1, #songs do
+                local song = tostring(songs[i]):lower()
+
+                for k, v in ipairs(M06_AltMusic.playlist[playlist].songs) do
+                    if v == song then
+
+                        if #M06_AltMusic.playlist[playlist].songs == 1 then
+                            printf(player, "Playlist '"..playlist.."' must have at least one song. Please add another before removing this one.")
+                        end
+
+                        table.remove(M06_AltMusic.playlist[playlist].songs, k)
+                        printf(player, "Removed song '"..song.."' from playlist '"..playlist.."'")
+                    end
+                end
+            end
+        else
+           printf(player, "Not a valid playlist!")
+            return true
+        end
+    end,
+
+    ["clear"] = function(player, playlist)
+        if not(playlist) then
+            printf(player, "'clear': Removes every song from a playlist")
+            return true
+        end
+
+        if not(hasPermission(player)) then
+            printf(player, "You don't have permission to clear playlists.")
+            return true
+        end
+
+        if M06_AltMusic.playlist[playlist].disk then
+            printf(player, "This playlist is loaded from a file on the server and can't be modified!")
+            return true
+        end
+
+        M06_AltMusic.playlist[playlist].songs = {}
+        printf(player, "Playlist '"..playlist.."' was cleared.")
+    end,
+
+    ["list"] = function(player, playlist)
+
+        if playlist then
+            if M06_AltMusic.playlist[playlist] then
+                if #M06_AltMusic.playlist[playlist].songs > 0 then
+                    print("List of songs in playlist '"..playlist.."'")
+                    for i = 1, #M06_AltMusic.playlist[playlist].songs do
+                        print("'"..M06_AltMusic.playlist[playlist].songs[i].."'")
+                    end
+                else
+                    print("Playlist '"..playlist.."' is empty!")
+                    return true
+                end
+            else
+                print("Not a valid playlist!")
+                return true
+            end
+        else
+            print("List of playlists")
+            for k, v in pairs(M06_AltMusic.playlist) do
+                print(k)
+            end
+        end
+    end
+        
+}
+
+rawset(_G, "M06_AltMusic_Playlist", function(command, playlist, ...)
+    if playlist_commands[command] then
+        local command = playlist_commands[command](-1, playlist, ...)
+    end
+end)
+
+COM_AddCommand("altmusic", function(player, command, playlist, ...)
+
+    command = tostring($):lower()
+    playlist = tostring($):lower()
+
+    if playlist_commands[command] then
+        local command = playlist_commands[command](player, playlist, ...)
+    else
+        CONS_Printf(player, "Valid Arguments:")
+        for k, v in pairs(playlist_commands) do
+            CONS_Printf(player, k)
+        end
+    end
+end)
