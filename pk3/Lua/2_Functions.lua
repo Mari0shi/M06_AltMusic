@@ -179,19 +179,14 @@ local playlist_commands = {
 
     ["list"] = function(player, playlist)
 
-        if playlist then
-            if M06_AltMusic.playlist[playlist] then
-                if #M06_AltMusic.playlist[playlist].songs > 0 then
-                    print("List of songs in playlist '"..playlist.."'")
-                    for i = 1, #M06_AltMusic.playlist[playlist].songs do
-                        print("'"..M06_AltMusic.playlist[playlist].songs[i].."'")
-                    end
-                else
-                    print("Playlist '"..playlist.."' is empty!")
-                    return true
+        if playlist and M06_AltMusic.playlist[playlist] then
+            if #M06_AltMusic.playlist[playlist].songs > 0 then
+                print("List of songs in playlist '"..playlist.."'")
+                for i = 1, #M06_AltMusic.playlist[playlist].songs do
+                    print("'"..M06_AltMusic.playlist[playlist].songs[i].."'")
                 end
             else
-                print("Not a valid playlist!")
+                print("Playlist '"..playlist.."' is empty!")
                 return true
             end
         else
