@@ -1,1 +1,11 @@
-SRB2C.py
+# Ignore SRB2ModCompiler files in the subfolders
+**/.SRB2C_ARGS
+**/.SRB2C_MODPATH
+**/*.py
+**/*.pyw
+
+# But don't ignore the ones in the github directory
+!.github/workflows/.SRB2C_ARGS
+!.github/workflows/.SRB2C_MODPATH
+!.github/workflows/*.py
+!.github/workflows/*.pyw
