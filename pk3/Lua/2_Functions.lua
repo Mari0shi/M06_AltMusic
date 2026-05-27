@@ -38,6 +38,11 @@ local function get_intermission(mapnum, skin)
 end
 
 M.Set_AltMusic = function(mapnum)
+
+    if MapVote and MapVote.ShuffleSkin then
+        MapVote.ShuffleSkin(mapnum)
+    end
+
     M06_AltMusic.initialzed = true
     M06_AltMusic.mapnum = mapnum
 
@@ -81,15 +86,13 @@ M.Set_AltMusic = function(mapnum)
         local header_altmusic = (header and (header["altmusic_"..playlist]) and (header["altmusic_"..playlist]):lower())
         local playlist_altmusic = (info and info.songs and randomPick(info.songs))
 
-        if (playlist == "intermission") or (mapvoteskin and (playlist == mapvoteskin_name)) then --Special Case
-
-
+        if (playlist == "intermission") then --Special Case
 
             if mapvote and mapvoteskin then
                 local mapvoteskin_altmusic = get_intermission(mapnum, mapvoteskin_name)
                 local mapvoteskin_music = mapvoteskin.music
 
-                M06_AltMusic[playlist] = lua_altmusic or header_altmusic or mapvoteskin_altmusic or playlist_altmusic or mapvoteskin_music or "default"
+                M06_AltMusic[playlist] = lua_altmusic or header_altmusic or mapvoteskin_altmusic or mapvoteskin_music or playlist_altmusic or "default"
                 continue
             end
 
