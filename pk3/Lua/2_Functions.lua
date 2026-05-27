@@ -71,17 +71,19 @@ M.Set_AltMusic = function(mapnum)
     --For everything else
     for playlist, info in pairs(M06_AltMusic.playlist) do
 
+
+        local lua_altmusic = get(mapnum, playlist)
+        local header_altmusic = (header and (header["altmusic_"..playlist]) and (header["altmusic_"..playlist]):lower())
+        local playlist_altmusic = (info and info.songs and randomPick(info.songs))
+
         if playlist == "intermission" then --Special Case
 
             local mapvote = (MapVote and MapVoteNet and MapVote.CE)
             local mapvoteskin = mapvote and MapVoteNet.skin and MapVote.skins[MapVoteNet.skin]
-            local mapvoteskin_name = mapvoteskin and MapVoteNet.skin
 
-            local lua_altmusic = get(mapnum, playlist)
-            local header_altmusic = (header and (header["altmusic_"..playlist]) and (header["altmusic_"..playlist]):lower())
-            local playlist_altmusic = (info and info.songs and randomPick(info.songs))
 
             if mapvote and mapvoteskin then
+                local mapvoteskin_name = mapvoteskin and MapVoteNet.skin
                 local mapvoteskin_altmusic = get_intermission(mapnum, mapvoteskin_name)
                 local mapvoteskin_music = mapvoteskin.music
 
