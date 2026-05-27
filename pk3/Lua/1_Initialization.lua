@@ -2,6 +2,7 @@ rawset(_G, "M06_AltMusic", {
     initialized = false,
     mapnum      = 1,
     mapmus      = "default",
+    intermission_header = {}, --Not Netgame Synchronized
     header      = {}, -- Not Netgame Synchronized
     playlist    = {}
 })
