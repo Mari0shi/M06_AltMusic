@@ -95,9 +95,8 @@ M.Set_AltMusic = function(mapnum)
                 M06_AltMusic[playlist] = lua_altmusic or header_altmusic or mapvoteskin_altmusic or mapvoteskin_music or playlist_altmusic or "default"
                 continue
             end
-
-            M06_AltMusic[playlist] = lua_altmusic or header_altmusic or playlist_altmusic or "default"
         end
+        M06_AltMusic[playlist] = lua_altmusic or header_altmusic or playlist_altmusic or "default"
     end
 end
 
