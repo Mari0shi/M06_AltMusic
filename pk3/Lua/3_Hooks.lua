@@ -65,9 +65,11 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
 
     if M06_AltMusic.mapmus ~= "default" then
         if M06_AltMusic.mapmus == "silence" then
+            mapmusname = ""
             return "", 0, false
         else
             if newname:lower() == (mapheaderinfo[M06_AltMusic.mapnum].musname):lower() then
+                mapmusname = M06_AltMusic.mapmus
                 return M06_AltMusic.mapmus, 0, true --I'm not accounting for Music Flags and looping right now
             end
         end
@@ -80,8 +82,10 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
         if M06_AltMusic[playlist_name] ~= "default" then
             if newname:lower() == info.newname:lower()
                 if M06_AltMusic[playlist_name] == "silence" then
+                    mapmusname = ""
                     return "", 0, false
                 else
+                    mapmusname = M06_AltMusic[playlist_name]
                     return M06_AltMusic[playlist_name], 0, true --I'm not accounting for Music Flags and looping right now
                 end
             end
