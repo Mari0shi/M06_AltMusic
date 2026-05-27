@@ -8,6 +8,8 @@ addHook("NetVars", function(network)
     M.mapnum      = network($)
     M.mapmus      = network($)
     M.playlist    = network($)
+    loaddisk_attempt = network($)
+    loaddisk_success = network($)
 end)
 
 -- Tried to account for rejointimeout
