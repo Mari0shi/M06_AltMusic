@@ -4,11 +4,10 @@ local loaddisk_attempt = false
 local loaddisk_success = false
 
 addHook("NetVars", function(network)
-    for k, v in pairs(M) do
-        if k ~= "header" then --This can store functions, so don't sync it
-            M[k] = network($)
-        end
-    end
+    M.initialized = network($)
+    M.mapnum      = network($)
+    M.mapmus      = network($)
+    M.playlist    = network($)
 end)
 
 -- Tried to account for rejointimeout

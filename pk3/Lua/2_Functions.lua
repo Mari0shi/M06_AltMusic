@@ -74,7 +74,7 @@ M.Set_AltMusic = function(mapnum)
         if playlist == "intermission" then --Special Case
 
             local mapvote = (MapVote and MapVoteNet and MapVote.CE)
-            local mapvoteskin = MapVoteNet.skin and MapVote.skins[MapVoteNet.skin]
+            local mapvoteskin = mapvote and MapVoteNet.skin and MapVote.skins[MapVoteNet.skin]
             local mapvoteskin_name = mapvoteskin and MapVoteNet.skin
 
             local lua_altmusic = get(mapnum, playlist)
