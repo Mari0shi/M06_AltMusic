@@ -1,13 +1,8 @@
-local M = M06_AltMusic
-
 local loaddisk_attempt = false
 local loaddisk_success = false
 
 addHook("NetVars", function(network)
-    M.initialized = network($)
-    M.mapnum      = network($)
-    M.mapmus      = network($)
-    M.playlist    = network($)
+    M06_AltMusicNet = network($)
     loaddisk_attempt = network($)
     loaddisk_success = network($)
 end)
@@ -38,15 +33,15 @@ end)
 addHook("MapChange", function(mapnum)
     if titlemapinaction then return end
     if not(loaddisk_attempt) then return end
-    M.Set_AltMusic(mapnum)
+    M06_AltMusic.Set_AltMusic(mapnum)
 end)
 
 --Precaution, in case mapmusname gets out of sync or something
 addHook("MapLoad", function(mapnum)
     if titlemapinaction then return end
-    M06_AltMusic.initialized = true
-    if M06_AltMusic.mapmus ~= "default" then
-        mapmusname = M06_AltMusic.mapmus
+    M06_AltMusicNet.initialized = true
+    if M06_AltMusicNet.mapmus ~= "default" then
+        mapmusname = M06_AltMusicNet.mapmus
     end
 end)
 
@@ -55,7 +50,7 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
     -- If we're in a netgame but somehow AltMusic isn't initialized, and consoleplayer doesn't exist...
 
     local the_stupid_case = (gamestate == GS_LEVEL) and (netgame) and not(isserver) and (
-        (not(M06_AltMusic.initialized)) or
+        (not(M06_AltMusicNet.initialized)) or
         (consoleplayer and consoleplayer.rejointimeout_checking)
     )
 
@@ -63,30 +58,30 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
         return true
     end
 
-    if M06_AltMusic.mapmus ~= "default" then
-        if M06_AltMusic.mapmus == "silence" then
+    if M06_AltMusicNet.mapmus ~= "default" then
+        if M06_AltMusicNet.mapmus == "silence" then
             mapmusname = ""
             return "", 0, false
         else
-            if newname:lower() == (mapheaderinfo[M06_AltMusic.mapnum].musname):lower() then
-                mapmusname = M06_AltMusic.mapmus
-                return M06_AltMusic.mapmus, 0, true --I'm not accounting for Music Flags and looping right now
+            if newname:lower() == (mapheaderinfo[M06_AltMusicNet.mapnum].musname):lower() then
+                mapmusname = M06_AltMusicNet.mapmus
+                return M06_AltMusicNet.mapmus, 0, true --I'm not accounting for Music Flags and looping right now
             end
         end
     end
 
-    for playlist_name, info in pairs(M06_AltMusic.playlist) do
+    for playlist_name, info in pairs(M06_AltMusicNet.playlist) do
 
         if not(info) then continue end
 
-        if M06_AltMusic[playlist_name] ~= "default" then
+        if M06_AltMusicNet[playlist_name] ~= "default" then
             if newname:lower() == info.newname:lower()
-                if M06_AltMusic[playlist_name] == "silence" then
+                if M06_AltMusicNet[playlist_name] == "silence" then
                     mapmusname = ""
                     return "", 0, false
                 else
-                    mapmusname = M06_AltMusic[playlist_name]
-                    return M06_AltMusic[playlist_name], 0, true --I'm not accounting for Music Flags and looping right now
+                    mapmusname = M06_AltMusicNet[playlist_name]
+                    return M06_AltMusicNet[playlist_name], 0, true --I'm not accounting for Music Flags and looping right now
                 end
             end
         end
@@ -94,14 +89,14 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
 end)
 
 --I/O
-local folder = "M06_AltMusic"
+local folder = "M06_AltMusicNet"
 
 --I/O Loading
 local loaddisk = function()
     if titlemapinaction then return end
     if not(server) then return end
     if loaddisk_attempt then return end
-    for k, v in pairs(M06_AltMusic.playlist) do
+    for k, v in pairs(M06_AltMusicNet.playlist) do
         io.open(folder.."/"..k..".txt", "r", function(file, filename)
             if not(file) then return end
             local line_num = 1
@@ -115,25 +110,25 @@ local loaddisk = function()
                 line_num = $+1
             end
             if playlist and #playlist >= 1 then
-                M06_AltMusic.playlist[playlist_name].songs = playlist
-                M06_AltMusic.playlist[playlist_name].disk = true
+                M06_AltMusicNet.playlist[playlist_name].songs = playlist
+                M06_AltMusicNet.playlist[playlist_name].disk = true
                 print("Added "..#playlist.." songs to playlist '"..playlist_name.."'")
             end
 
-            M.Set_AltMusic(gamemap)
+            M06_AltMusic.Set_AltMusic(gamemap)
         end)
     end
     loaddisk_attempt = true
-    M.Set_AltMusic(gamemap)
+    M06_AltMusic.Set_AltMusic(gamemap)
 end
 
 addHook("ThinkFrame", loaddisk)
 addHook("IntermissionThinker", loaddisk)
 
 addHook("GameQuit", do
-    M06_AltMusic.initialized = false
-    M06_AltMusic.mapnum = 1
-    M06_AltMusic.mapmus = "default"
+    M06_AltMusicNet.initialized = false
+    M06_AltMusicNet.mapnum = 1
+    M06_AltMusicNet.mapmus = "default"
 
     loaddisk_attempt = false
     loaddisk_success = false

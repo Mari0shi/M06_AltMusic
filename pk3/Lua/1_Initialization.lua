@@ -1,9 +1,12 @@
 rawset(_G, "M06_AltMusic", {
+    intermission_header = {}, --Not Netgame Synchronized
+    header      = {}, -- Not Netgame Synchronized
+})
+
+rawset(_G, "M06_AltMusicNet", {
     initialized = false,
     mapnum      = 1,
     mapmus      = "default",
-    intermission_header = {}, --Not Netgame Synchronized
-    header      = {}, -- Not Netgame Synchronized
     playlist    = {}
 })
 
@@ -17,7 +20,7 @@ end
 --If you want your playlist to be loaded from disk, run this function before the game starts
 M06_AltMusic.NewPlaylist = function(name, newname)
     if name and (type(name) == "string") and newname and (type(newname) == "string") then
-        M06_AltMusic.playlist[name:lower()] = {
+        M06_AltMusicNet.playlist[name:lower()] = {
             songs = {},
             newname = newname:lower(),
             disk = false

@@ -1,5 +1,3 @@
-local M = M06_AltMusic
-
 --https://gist.github.com/akornatskyy/63100a3e6a971fd13456b6db104fb65b
 local function split_with_comma(str)
   local fields = {}
@@ -37,14 +35,14 @@ local function get_intermission(mapnum, skin)
     return value
 end
 
-M.Set_AltMusic = function(mapnum)
+M06_AltMusic.Set_AltMusic = function(mapnum)
 
     if MapVote and MapVote.ShuffleSkin then
         MapVote.ShuffleSkin(mapnum)
     end
 
-    M06_AltMusic.initialzed = true
-    M06_AltMusic.mapnum = mapnum
+    M06_AltMusicNet.initialzed = true
+    M06_AltMusicNet.mapnum = mapnum
 
     local header = mapheaderinfo[mapnum]
     local custom_header = M06_AltMusic.header[mapnum]
@@ -54,27 +52,27 @@ M.Set_AltMusic = function(mapnum)
 
     if lua_altmusic then --Custom Lua Header?
         if lua_altmusic == defaultsong then
-            M06_AltMusic.mapmus = "default"
+            M06_AltMusicNet.mapmus = "default"
         else
-            M06_AltMusic.mapmus = lua_altmusic
+            M06_AltMusicNet.mapmus = lua_altmusic
         end
 
     elseif header.altmusic then --Map Header Variable?
         local songlist = getMapMusic(mapnum)
 
 
-        if M06_AltMusic.mapmus == defaultsong then
-            M06_AltMusic.mapmus = "default"
+        if M06_AltMusicNet.mapmus == defaultsong then
+            M06_AltMusicNet.mapmus = "default"
         else
-            M06_AltMusic.mapmus = randomPick(songlist)
+            M06_AltMusicNet.mapmus = randomPick(songlist)
         end
 
     else --Neither?
-        M06_AltMusic.mapmus = "default"
+        M06_AltMusicNet.mapmus = "default"
     end
 
     --For everything else
-    for playlist, info in pairs(M06_AltMusic.playlist) do
+    for playlist, info in pairs(M06_AltMusicNet.playlist) do
 
 
         local mapvote = (MapVote and MapVoteNet and MapVote.CE)
@@ -92,11 +90,12 @@ M.Set_AltMusic = function(mapnum)
                 local mapvoteskin_altmusic = get_intermission(mapnum, mapvoteskin_name)
                 local mapvoteskin_music = mapvoteskin.music
 
-                M06_AltMusic[playlist] = lua_altmusic or header_altmusic or mapvoteskin_altmusic or mapvoteskin_music or playlist_altmusic or "default"
+                M06_AltMusicNet[playlist] = lua_altmusic or header_altmusic or mapvoteskin_altmusic or mapvoteskin_music or playlist_altmusic or "default"
                 continue
             end
+            M06_AltMusicNet[playlist] = lua_altmusic or header_altmusic or playlist_altmusic or "default"
         end
-        M06_AltMusic[playlist] = lua_altmusic or header_altmusic or playlist_altmusic or "default"
+        M06_AltMusicNet[playlist] = lua_altmusic or header_altmusic or playlist_altmusic or "default"
     end
 end
 
@@ -129,17 +128,17 @@ local playlist_commands = {
             return true
         end
 
-        if M06_AltMusic.playlist[playlist].disk then
+        if M06_AltMusicNet.playlist[playlist].disk then
             printf(player, "This playlist is loaded from a file on the server and can't be modified!")
             return true
         end
 
-        if M06_AltMusic.playlist[playlist].songs then
+        if M06_AltMusicNet.playlist[playlist].songs then
             local args = {...}
             for i = 1, #args do
                 local song = tostring(args[i]):lower()
 
-                table.insert(M06_AltMusic.playlist[playlist].songs, song)
+                table.insert(M06_AltMusicNet.playlist[playlist].songs, song)
                 printf(player, "Added song '"..song.."' to playlist '"..playlist.."'")
             end
         else
@@ -160,24 +159,24 @@ local playlist_commands = {
             return true
         end
 
-        if M06_AltMusic.playlist[playlist].disk then
+        if M06_AltMusicNet.playlist[playlist].disk then
             printf(player, "This playlist is loaded from a file on the server and can't be modified!")
             return true
         end
 
-        if M06_AltMusic.playlist[playlist].songs and #M06_AltMusic.playlist[playlist].songs >= 1 then
+        if M06_AltMusicNet.playlist[playlist].songs and #M06_AltMusicNet.playlist[playlist].songs >= 1 then
             local songs = {...}
             for i = 1, #songs do
                 local song = tostring(songs[i]):lower()
 
-                for k, v in ipairs(M06_AltMusic.playlist[playlist].songs) do
+                for k, v in ipairs(M06_AltMusicNet.playlist[playlist].songs) do
                     if v == song then
 
-                        if #M06_AltMusic.playlist[playlist].songs == 1 then
+                        if #M06_AltMusicNet.playlist[playlist].songs == 1 then
                             printf(player, "Playlist '"..playlist.."' must have at least one song. Please add another before removing this one.")
                         end
 
-                        table.remove(M06_AltMusic.playlist[playlist].songs, k)
+                        table.remove(M06_AltMusicNet.playlist[playlist].songs, k)
                         printf(player, "Removed song '"..song.."' from playlist '"..playlist.."'")
                     end
                 end
@@ -199,22 +198,22 @@ local playlist_commands = {
             return true
         end
 
-        if M06_AltMusic.playlist[playlist].disk then
+        if M06_AltMusicNet.playlist[playlist].disk then
             printf(player, "This playlist is loaded from a file on the server and can't be modified!")
             return true
         end
 
-        M06_AltMusic.playlist[playlist].songs = {}
+        M06_AltMusicNet.playlist[playlist].songs = {}
         printf(player, "Playlist '"..playlist.."' was cleared.")
     end,
 
     ["list"] = function(player, playlist)
 
-        if playlist and M06_AltMusic.playlist[playlist] then
-            if #M06_AltMusic.playlist[playlist].songs > 0 then
+        if playlist and M06_AltMusicNet.playlist[playlist] then
+            if #M06_AltMusicNet.playlist[playlist].songs > 0 then
                 print("List of songs in playlist '"..playlist.."'")
-                for i = 1, #M06_AltMusic.playlist[playlist].songs do
-                    print("'"..M06_AltMusic.playlist[playlist].songs[i].."'")
+                for i = 1, #M06_AltMusicNet.playlist[playlist].songs do
+                    print("'"..M06_AltMusicNet.playlist[playlist].songs[i].."'")
                 end
             else
                 print("Playlist '"..playlist.."' is empty!")
@@ -222,7 +221,7 @@ local playlist_commands = {
             end
         else
             print("List of playlists")
-            for k, v in pairs(M06_AltMusic.playlist) do
+            for k, v in pairs(M06_AltMusicNet.playlist) do
                 print(k)
             end
         end
