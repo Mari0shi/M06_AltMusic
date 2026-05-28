@@ -79,9 +79,29 @@ M06_AltMusic.Set_AltMusic = function(mapnum)
         local mapvoteskin = mapvote and MapVoteNet.skin and MapVote.skins[MapVoteNet.skin]
         local mapvoteskin_name = mapvoteskin and MapVoteNet.skin
 
+        local alt_name = playlist.names
 
         local lua_altmusic = get(mapnum, playlist)
-        local header_altmusic = (header and (header["altmusic_"..playlist]) and (header["altmusic_"..playlist]):lower())
+
+        local name = "altmusic_"..playlist
+
+        if not(header[name]) then
+            if alt_name then
+                if type(alt_name) == "table" then
+                    for i = 1, #alt_name
+                        if header[alt_name[i]] then
+                            name = alt_name[i]:lower()
+                        end
+                    end
+                else
+                    if header[tostring(alt_name):lower()] then
+                        name = tostring(alt_name):lower()
+                    end
+                end
+            end
+        end
+
+        local header_altmusic = (header and (header[name]) and (header[name]):lower())
         local playlist_altmusic = (info and info.songs and randomPick(info.songs))
 
         if (playlist == "intermission") then --Special Case

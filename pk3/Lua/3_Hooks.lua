@@ -45,16 +45,31 @@ addHook("MapLoad", function(mapnum)
     end
 end)
 
-addHook("MusicChange", function(oldname, newname, mflags, looping)
+local queue = false --I hate my life
+
+
+addHook("PlayerCmd", do
+    if not(queue) then return end
+    if queue then
+        local song = queue
+        queue = nil
+        S_ChangeMusic(song[1], song[3], player, song[2], song[4], song[5], song[6])
+    end
+end)
+
+addHook("MusicChange", function(oldname, newname, mflags, looping, position, prefadems, fadeinms)
     -- We can't grab the AltMusic Song the split second we join, so often times the default music plays for a second
     -- If we're in a netgame but somehow AltMusic isn't initialized, and consoleplayer doesn't exist...
 
-    local the_stupid_case = (gamestate == GS_LEVEL) and (netgame) and not(isserver) and (
+    local the_stupid_case = (gamestate == GS_LEVEL) and (netgame) and (
         (not(M06_AltMusicNet.initialized)) or
         (consoleplayer and consoleplayer.rejointimeout_checking)
     )
 
     if the_stupid_case then
+        if not(queue) then
+            queue = {newname:lower(), mflags, looping, position, prefadems, fadeinms}
+        end
         return true
     end
 
@@ -65,7 +80,7 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
         else
             if newname:lower() == (mapheaderinfo[M06_AltMusicNet.mapnum].musname):lower() then
                 mapmusname = M06_AltMusicNet.mapmus
-                return M06_AltMusicNet.mapmus, 0, true --I'm not accounting for Music Flags and looping right now
+                return M06_AltMusicNet.mapmus, 0, true
             end
         end
     end
@@ -74,14 +89,16 @@ addHook("MusicChange", function(oldname, newname, mflags, looping)
 
         if not(info) then continue end
 
-        if M06_AltMusicNet[playlist_name] ~= "default" then
+        local song = M06_AltMusicNet[playlist_name]
+
+        if song ~= "default" then
             if newname:lower() == info.newname:lower()
-                if M06_AltMusicNet[playlist_name] == "silence" then
+                if song == "silence" then
                     mapmusname = ""
                     return "", 0, false
-                else
-                    mapmusname = M06_AltMusicNet[playlist_name]
-                    return M06_AltMusicNet[playlist_name], 0, true --I'm not accounting for Music Flags and looping right now
+                elseif S_MusicExists(song:lower()) and not(queue) then
+                    mapmusname = song
+                    return song, 0, ((info.looping == false) and false) or true
                 end
             end
         end
