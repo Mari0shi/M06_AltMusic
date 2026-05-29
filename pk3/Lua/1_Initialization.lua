@@ -7,7 +7,8 @@ rawset(_G, "M06_AltMusicNet", {
     initialized = false,
     mapnum      = 1,
     mapmus      = "default",
-    playlist    = {}
+    playlist    = {},
+    playlist_enum = {}
 })
 
 for i = 1, 1035 do
@@ -25,6 +26,9 @@ M06_AltMusic.NewPlaylist = function(name, newname, extra)
             newname = newname:lower(),
             disk = false
         }
+
+        table.insert(M06_AltMusicNet.playlist_enum, name:lower())
+
         if extra then
             for k, v in pairs(extra) do
                 

@@ -57,6 +57,29 @@ addHook("PlayerCmd", do
     end
 end)
 
+addHook("AddonLoaded", do
+    --Start playing altmusic if we're supposed to be\\
+    if M06_AltMusicNet.initialized then
+        if S_MusicPlaying(consoleplayer) then
+            local current_song = S_MusicName(consoleplayer)
+            print(current_song)
+            for i = 1, #M06_AltMusicNet.playlist_enum do
+                local playlist_name = M06_AltMusicNet.playlist_enum[i]
+                local alt_song = M06_AltMusicNet[playlist_name]
+                local info = M06_AltMusicNet.playlist[playlist_name]
+                local trigger_song = info.newname
+                if (current_song:lower() == trigger_song:lower()) then
+                    if S_MusicExists(alt_song) then
+                        if alt_song ~= "default" then
+                            S_ChangeMusic(trigger_song, nil, consoleplayer, MUSIC_FORCERESET)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
 addHook("MusicChange", function(oldname, newname, mflags, looping, position, prefadems, fadeinms)
     -- We can't grab the AltMusic Song the split second we join, so often times the default music plays for a second
     -- If we're in a netgame but somehow AltMusic isn't initialized, and consoleplayer doesn't exist...
