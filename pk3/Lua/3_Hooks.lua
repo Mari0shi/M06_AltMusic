@@ -131,8 +131,16 @@ end)
 --I/O
 local folder = "M06_AltMusicNet"
 
+local altmusic_ioload = CV_RegisterVar({
+	name = "altmusic_ioload",
+	defaultvalue = 0,
+	flags = CV_NETVAR,
+	PossibleValue = CV_OnOff
+})
+
 --I/O Loading
 local loaddisk = function()
+    if not(altmusic_ioload.value) then return end
     if titlemapinaction then return end
     if not(server) then return end
     if loaddisk_attempt then return end
