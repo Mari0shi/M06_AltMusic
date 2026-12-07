@@ -114,6 +114,8 @@ addHook("MusicChange", function(oldname, newname, mflags, looping, position, pre
 
         local song = M06_AltMusicNet[playlist_name]
 
+        if not song then continue end
+
         if song ~= "default" then
             if newname:lower() == info.newname:lower()
                 if song == "silence" then
