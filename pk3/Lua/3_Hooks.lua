@@ -136,37 +136,41 @@ local folder = "M06_AltMusicNet"
 local altmusic_ioload = CV_RegisterVar({
 	name = "altmusic_ioload",
 	defaultvalue = 0,
-	flags = CV_NETVAR,
+	flags = CV_NETVAR|CV_CALL,
+    func = function(cv)
+        loaddisk_attempt = false
+    end,
 	PossibleValue = CV_OnOff
 })
 
 --I/O Loading
 local loaddisk = function()
-    if not(altmusic_ioload.value) then return end
     if titlemapinaction then return end
     if not(server) then return end
     if loaddisk_attempt then return end
-    for k, v in pairs(M06_AltMusicNet.playlist) do
-        io.open(folder.."/"..k..".txt", "r", function(file, filename)
-            if not(file) then return end
-            local line_num = 1
-            local playlist_name = k
-            print("Found playlist '"..playlist_name.."'")
+    if altmusic_ioload.value then
+        for k, v in pairs(M06_AltMusicNet.playlist) do
+            io.open(folder.."/"..k..".txt", "r", function(file, filename)
+                if not(file) then return end
+                local line_num = 1
+                local playlist_name = k
+                print("Found playlist '"..playlist_name.."'")
 
-            local playlist = {}
+                local playlist = {}
 
-            for line in file:lines() do
-                playlist[line_num] = line:lower()
-                line_num = $+1
-            end
-            if playlist and #playlist >= 1 then
-                M06_AltMusicNet.playlist[playlist_name].songs = playlist
-                M06_AltMusicNet.playlist[playlist_name].disk = true
-                print("Added "..#playlist.." songs to playlist '"..playlist_name.."'")
-            end
+                for line in file:lines() do
+                    playlist[line_num] = line:lower()
+                    line_num = $+1
+                end
+                if playlist and #playlist >= 1 then
+                    M06_AltMusicNet.playlist[playlist_name].songs = playlist
+                    M06_AltMusicNet.playlist[playlist_name].disk = true
+                    print("Added "..#playlist.." songs to playlist '"..playlist_name.."'")
+                end
 
-            M06_AltMusic.Set_AltMusic(gamemap)
-        end)
+                M06_AltMusic.Set_AltMusic(gamemap)
+            end)
+        end
     end
     loaddisk_attempt = true
     M06_AltMusic.Set_AltMusic(gamemap)
